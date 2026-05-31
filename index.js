@@ -4,15 +4,21 @@ const mysql = require("mysql2");
 const app = express();
 const PORT = 3000;
 
+app.use((req, res, next) => {
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const db = mysql.createConnection({
-  host: process.env.DB_HOST || "localhost",
+  host: process.env.DB_HOST || "mysql-peliculas",
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "root",
   database: process.env.DB_NAME || "cine",
-  port: process.env.DB_PORT || 3306
+  port: process.env.DB_PORT || 3307,
+  charset: "utf8mb4"
 });
 
 db.connect((err) => {
@@ -20,6 +26,9 @@ db.connect((err) => {
     console.error("Error al conectar a MySQL:", err);
     return;
   }
+
+  db.query("SET NAMES utf8mb4");
+
   console.log("Conectado correctamente a MySQL");
 });
 
@@ -241,6 +250,7 @@ function layout(content) {
 
 app.get("/", (req, res) => {
   db.query("SELECT * FROM peliculas", (err, results) => {
+    console.log("Genero:", results[0].genero);
     if (err) {
       return res.status(500).send(
         layout(`
