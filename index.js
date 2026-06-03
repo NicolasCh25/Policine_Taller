@@ -4,6 +4,7 @@ const mysql = require("mysql2");
 const app = express();
 const PORT = 3000;
 
+// 1. Forzar UTF-8 en el navegador
 app.use((req, res, next) => {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   next();
@@ -12,13 +13,14 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// 2. Configuración de conexión con Charset
 const db = mysql.createConnection({
   host: process.env.DB_HOST || "mysql-peliculas",
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "root",
   database: process.env.DB_NAME || "cine",
-  port: process.env.DB_PORT || 3307,
-  charset: "utf8mb4"
+  port: process.env.DB_PORT || 3306,
+  charset: "utf8mb4", 
 });
 
 db.connect((err) => {
@@ -26,9 +28,8 @@ db.connect((err) => {
     console.error("Error al conectar a MySQL:", err);
     return;
   }
-
+  // 3. Forzar UTF-8 en la sesión de la base de datos
   db.query("SET NAMES utf8mb4");
-
   console.log("Conectado correctamente a MySQL");
 });
 
@@ -39,457 +40,120 @@ function layout(content) {
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>CRUD de Películas</title>
-
+      <title>POLICINE ESFOT</title>
       <style>
-        * {
-          box-sizing: border-box;
-          margin: 0;
-          padding: 0;
-          font-family: Arial, Helvetica, sans-serif;
-        }
-
-        body {
-          background: linear-gradient(135deg, #101827, #1f2937);
-          color: #111827;
-          min-height: 100vh;
-          padding: 40px 20px;
-        }
-
-        .container {
-          max-width: 1100px;
-          margin: auto;
-          background: #ffffff;
-          border-radius: 18px;
-          padding: 30px;
-          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-        }
-
-        .header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 20px;
-          margin-bottom: 25px;
-          border-bottom: 2px solid #e5e7eb;
-          padding-bottom: 20px;
-        }
-
-        .header h1 {
-          color: #111827;
-          font-size: 30px;
-        }
-
-        .header p {
-          color: #6b7280;
-          margin-top: 6px;
-        }
-
-        .btn {
-          display: inline-block;
-          text-decoration: none;
-          border: none;
-          cursor: pointer;
-          padding: 11px 18px;
-          border-radius: 10px;
-          font-weight: bold;
-          font-size: 14px;
-          transition: 0.2s;
-        }
-
-        .btn-primary {
-          background: #2563eb;
-          color: white;
-        }
-
-        .btn-primary:hover {
-          background: #1d4ed8;
-        }
-
-        .btn-warning {
-          background: #f59e0b;
-          color: white;
-        }
-
-        .btn-warning:hover {
-          background: #d97706;
-        }
-
-        .btn-danger {
-          background: #dc2626;
-          color: white;
-        }
-
-        .btn-danger:hover {
-          background: #b91c1c;
-        }
-
-        .btn-secondary {
-          background: #6b7280;
-          color: white;
-        }
-
-        .btn-secondary:hover {
-          background: #4b5563;
-        }
-
-        table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-top: 20px;
-          overflow: hidden;
-          border-radius: 12px;
-        }
-
-        thead {
-          background: #111827;
-          color: white;
-        }
-
-        th, td {
-          padding: 15px;
-          text-align: left;
-          border-bottom: 1px solid #e5e7eb;
-        }
-
-        tbody tr:hover {
-          background: #f3f4f6;
-        }
-
-        .actions {
-          display: flex;
-          gap: 8px;
-        }
-
-        .form-card {
-          max-width: 550px;
-          margin: auto;
-          background: #f9fafb;
-          padding: 25px;
-          border-radius: 16px;
-          border: 1px solid #e5e7eb;
-        }
-
-        .form-group {
-          margin-bottom: 18px;
-        }
-
-        label {
-          display: block;
-          margin-bottom: 7px;
-          font-weight: bold;
-          color: #374151;
-        }
-
-        input {
-          width: 100%;
-          padding: 12px;
-          border: 1px solid #d1d5db;
-          border-radius: 10px;
-          font-size: 15px;
-        }
-
-        input:focus {
-          outline: none;
-          border-color: #2563eb;
-          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-
-        .form-actions {
-          display: flex;
-          gap: 10px;
-          margin-top: 20px;
-        }
-
-        .empty {
-          text-align: center;
-          padding: 30px;
-          color: #6b7280;
-          background: #f9fafb;
-          border-radius: 12px;
-          margin-top: 20px;
-        }
-
-        .badge {
-          background: #dbeafe;
-          color: #1e40af;
-          padding: 6px 10px;
-          border-radius: 999px;
-          font-size: 13px;
-          font-weight: bold;
-        }
-
-        @media (max-width: 768px) {
-          .header {
-            flex-direction: column;
-            align-items: flex-start;
-          }
-
-          table {
-            font-size: 14px;
-          }
-
-          th, td {
-            padding: 10px;
-          }
-
-          .actions {
-            flex-direction: column;
-          }
-        }
+        :root { --netflix-red: #E50914; --netflix-black: #141414; --netflix-gray: #181818; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+        body { background-color: var(--netflix-black); color: white; padding-bottom: 50px; }
+        .navbar { padding: 20px 4%; background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { color: var(--netflix-red); font-size: 28px; font-weight: bold; text-decoration: none; letter-spacing: -1px; }
+        .container { padding: 0 4%; }
+        h2 { margin: 20px 0; font-size: 22px; color: #e5e5e5; }
+        .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .movie-card { background: var(--netflix-gray); border-radius: 8px; overflow: hidden; transition: transform 0.3s ease; position: relative; }
+        .movie-card:hover { transform: scale(1.05); z-index: 10; box-shadow: 0 10px 20px rgba(0,0,0,0.6); }
+        .movie-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; }
+        .movie-info { padding: 12px; }
+        .movie-title { font-size: 15px; font-weight: bold; margin-bottom: 5px; }
+        .movie-details { font-size: 12px; color: #a3a3a3; margin-bottom: 10px; }
+        .btn-add { background-color: var(--netflix-red); color: white; text-decoration: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; }
+        .actions { display: flex; gap: 8px; margin-top: 10px; }
+        .btn-sm { font-size: 11px; padding: 5px 10px; text-decoration: none; color: white; border-radius: 3px; background: #333; transition: 0.2s; }
+        .btn-sm:hover { background: #444; }
+        .btn-del { background: #b91c1c; }
+        .btn-del:hover { background: #e50914; }
+        .form-card { max-width: 500px; margin: 40px auto; background: var(--netflix-gray); padding: 30px; border-radius: 8px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; background: #333; border: none; color: white; border-radius: 4px; }
+        label { font-size: 14px; color: #aaa; display: block; margin-top: 10px; }
       </style>
     </head>
     <body>
-      <div class="container">
-        ${content}
-      </div>
+      <nav class="navbar">
+        <a href="/" class="logo">POLICINE ESFOT</a>
+        <a href="/crear" class="btn-add">Añadir Película</a>
+      </nav>
+      <div class="container">${content}</div>
     </body>
     </html>
   `;
 }
 
+// 1. LISTAR (Home)
 app.get("/", (req, res) => {
   db.query("SELECT * FROM peliculas", (err, results) => {
-    console.log("Genero:", results[0].genero);
-    if (err) {
-      return res.status(500).send(
-        layout(`
-          <h1>Error al obtener películas</h1>
-          <p>${err.message}</p>
-          <br>
-          <a class="btn btn-secondary" href="/">Volver</a>
-        `)
-      );
-    }
-
-    let rows = "";
-
-    if (results.length === 0) {
-      rows = `
-        <tr>
-          <td colspan="5" class="empty">No existen películas registradas.</td>
-        </tr>
-      `;
-    } else {
-      results.forEach((pelicula) => {
-        rows += `
-          <tr>
-            <td>${pelicula.id}</td>
-            <td><strong>${pelicula.titulo}</strong></td>
-            <td>${pelicula.genero}</td>
-            <td>${pelicula.anio}</td>
-            <td>
-              <div class="actions">
-                <a class="btn btn-warning" href="/editar/${pelicula.id}">Editar</a>
-                <a class="btn btn-danger" href="/eliminar/${pelicula.id}" onclick="return confirm('¿Seguro que deseas eliminar esta película?')">Eliminar</a>
-              </div>
-            </td>
-          </tr>
-        `;
-      });
-    }
-
-    const content = `
-      <div class="header">
-        <div>
-          <h1>CRUD de Películas</h1>
-          <p>Aplicación Node.js conectada a MySQL con Docker</p>
-        </div>
-
-        <div>
-          <span class="badge">${results.length} películas</span>
-          <a class="btn btn-primary" href="/crear">+ Crear película</a>
-        </div>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Título</th>
-            <th>Género</th>
-            <th>Año</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows}
-        </tbody>
-      </table>
-    `;
-
-    res.send(layout(content));
+    if (err) return res.send(layout(`<h1>Error: ${err.message}</h1>`));
+    let cards = "";
+    results.forEach(p => {
+      cards += `
+        <div class="movie-card">
+          <img src="${p.poster || 'https://via.placeholder.com/500x750?text=Sin+Poster'}" alt="${p.titulo}">
+          <div class="movie-info">
+            <div class="movie-title">${p.titulo}</div>
+            <div class="movie-details">${p.anio} | ${p.genero}</div>
+            <div style="font-size: 11px; color: #777;">Dir: ${p.director}</div>
+            <div class="actions">
+              <a href="/editar/${p.id}" class="btn-sm">Editar</a>
+              <a href="/eliminar/${p.id}" class="btn-sm btn-del" onclick="return confirm('¿Borrar película?')">Eliminar</a>
+            </div>
+          </div>
+        </div>`;
+    });
+    res.send(layout(`<h2>Películas populares</h2><div class="movie-grid">${cards}</div>`));
   });
 });
 
+// 2. CREAR
 app.get("/crear", (req, res) => {
-  const content = `
-    <div class="header">
-      <div>
-        <h1>Crear Película</h1>
-        <p>Registra una nueva película en la base de datos.</p>
-      </div>
-    </div>
-
+  res.send(layout(`
     <div class="form-card">
+      <h2>Nueva Película</h2>
       <form action="/crear" method="POST">
-        <div class="form-group">
-          <label>Título</label>
-          <input type="text" name="titulo" placeholder="Ejemplo: Avatar" required>
-        </div>
-
-        <div class="form-group">
-          <label>Género</label>
-          <input type="text" name="genero" placeholder="Ejemplo: Ciencia ficción" required>
-        </div>
-
-        <div class="form-group">
-          <label>Año</label>
-          <input type="number" name="anio" placeholder="Ejemplo: 2009" required>
-        </div>
-
-        <div class="form-actions">
-          <button class="btn btn-primary" type="submit">Guardar</button>
-          <a class="btn btn-secondary" href="/">Cancelar</a>
-        </div>
+        <input type="text" name="titulo" placeholder="Título" required>
+        <input type="text" name="director" placeholder="Director" required>
+        <input type="number" name="anio" placeholder="Año" required>
+        <input type="text" name="genero" placeholder="Género" required>
+        <input type="text" name="poster" placeholder="URL del Poster (Imagen)">
+        <button type="submit" class="btn-add" style="width:100%; border:none; cursor:pointer; margin-top:10px;">Guardar</button>
       </form>
-    </div>
-  `;
-
-  res.send(layout(content));
+    </div>`));
 });
 
 app.post("/crear", (req, res) => {
-  const { titulo, genero, anio } = req.body;
-
-  db.query(
-    "INSERT INTO peliculas (titulo, genero, anio) VALUES (?, ?, ?)",
-    [titulo, genero, anio],
-    (err) => {
-      if (err) {
-        return res.status(500).send(
-          layout(`
-            <h1>Error al crear película</h1>
-            <p>${err.message}</p>
-            <br>
-            <a class="btn btn-secondary" href="/">Volver</a>
-          `)
-        );
-      }
-
-      res.redirect("/");
-    }
-  );
+  const { titulo, director, anio, genero, poster } = req.body;
+  db.query("INSERT INTO peliculas (titulo, director, anio, genero, poster) VALUES (?,?,?,?,?)", 
+  [titulo, director, anio, genero, poster], () => res.redirect("/"));
 });
 
+// 3. EDITAR
 app.get("/editar/:id", (req, res) => {
-  const { id } = req.params;
-
-  db.query("SELECT * FROM peliculas WHERE id = ?", [id], (err, results) => {
-    if (err) {
-      return res.status(500).send(
-        layout(`
-          <h1>Error al buscar película</h1>
-          <p>${err.message}</p>
-          <br>
-          <a class="btn btn-secondary" href="/">Volver</a>
-        `)
-      );
-    }
-
-    if (results.length === 0) {
-      return res.send(
-        layout(`
-          <h1>Película no encontrada</h1>
-          <p>No existe una película con el ID solicitado.</p>
-          <br>
-          <a class="btn btn-secondary" href="/">Volver</a>
-        `)
-      );
-    }
-
-    const pelicula = results[0];
-
-    const content = `
-      <div class="header">
-        <div>
-          <h1>Editar Película</h1>
-          <p>Modifica los datos de la película seleccionada.</p>
-        </div>
-      </div>
-
+  db.query("SELECT * FROM peliculas WHERE id = ?", [req.params.id], (err, results) => {
+    if (err || results.length === 0) return res.redirect("/");
+    const p = results[0];
+    res.send(layout(`
       <div class="form-card">
-        <form action="/editar/${pelicula.id}" method="POST">
-          <div class="form-group">
-            <label>Título</label>
-            <input type="text" name="titulo" value="${pelicula.titulo}" required>
-          </div>
-
-          <div class="form-group">
-            <label>Género</label>
-            <input type="text" name="genero" value="${pelicula.genero}" required>
-          </div>
-
-          <div class="form-group">
-            <label>Año</label>
-            <input type="number" name="anio" value="${pelicula.anio}" required>
-          </div>
-
-          <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Actualizar</button>
-            <a class="btn btn-secondary" href="/">Cancelar</a>
-          </div>
+        <h2>Editar: ${p.titulo}</h2>
+        <form action="/editar/${p.id}" method="POST">
+          <label>Título</label><input type="text" name="titulo" value="${p.titulo}" required>
+          <label>Director</label><input type="text" name="director" value="${p.director}" required>
+          <label>Año</label><input type="number" name="anio" value="${p.anio}" required>
+          <label>Género</label><input type="text" name="genero" value="${p.genero}" required>
+          <label>URL Poster</label><input type="text" name="poster" value="${p.poster || ''}">
+          <button type="submit" class="btn-add" style="width:100%; border:none; cursor:pointer; margin-top:20px;">Actualizar</button>
+          <a href="/" style="display:block; text-align:center; color:#aaa; margin-top:15px; text-decoration:none;">Cancelar</a>
         </form>
-      </div>
-    `;
-
-    res.send(layout(content));
+      </div>`));
   });
 });
 
 app.post("/editar/:id", (req, res) => {
-  const { id } = req.params;
-  const { titulo, genero, anio } = req.body;
-
-  db.query(
-    "UPDATE peliculas SET titulo = ?, genero = ?, anio = ? WHERE id = ?",
-    [titulo, genero, anio, id],
-    (err) => {
-      if (err) {
-        return res.status(500).send(
-          layout(`
-            <h1>Error al actualizar película</h1>
-            <p>${err.message}</p>
-            <br>
-            <a class="btn btn-secondary" href="/">Volver</a>
-          `)
-        );
-      }
-
-      res.redirect("/");
-    }
-  );
+  const { titulo, director, anio, genero, poster } = req.body;
+  db.query("UPDATE peliculas SET titulo=?, director=?, anio=?, genero=?, poster=? WHERE id=?", 
+  [titulo, director, anio, genero, poster, req.params.id], () => res.redirect("/"));
 });
 
+// 4. ELIMINAR
 app.get("/eliminar/:id", (req, res) => {
-  const { id } = req.params;
-
-  db.query("DELETE FROM peliculas WHERE id = ?", [id], (err) => {
-    if (err) {
-      return res.status(500).send(
-        layout(`
-          <h1>Error al eliminar película</h1>
-          <p>${err.message}</p>
-          <br>
-          <a class="btn btn-secondary" href="/">Volver</a>
-        `)
-      );
-    }
-
-    res.redirect("/");
-  });
+  db.query("DELETE FROM peliculas WHERE id = ?", [req.params.id], () => res.redirect("/"));
 });
 
-app.listen(PORT, () => {
-  console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
-});
+app.listen(PORT, () => console.log(`Servidor en puerto ${PORT}`));
